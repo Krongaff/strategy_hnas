@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archer House — Complete 18-Stack Plumber's Valve Finder</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0f17; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; padding: 14px; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  h1 { font-size: 17px; color: #fff; }
+  .sub { font-size: 11.5px; color: #94a3b8; }
+  button { padding: 8px 13px; border: 1px solid #334155; border-radius: 6px; background: #1e293b; color: #cbd5e1; cursor: pointer; font-weight: 600; font-size: 12px; }
+  button:hover { background: #334155; }
+  .search-wrap { margin-bottom: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  input { flex: 1; min-width: 240px; padding: 10px 14px; border-radius: 7px; border: 1px solid #38bdf8; background: #111827; color: #fff; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .card.hit { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+  .card h2 { font-size: 14px; color: #f8fafc; }
+  .badge { display: inline-block; font-size: 10.5px; padding: 3px 8px; border-radius: 4px; font-weight: 700; width: fit-content; }
+  .ok { background: #065f46; color: #6ee7b7; }
+  .todo { background: #7f1d1d; color: #fca5a5; }
+  .fl-row { padding: 6px 9px; background: #1e293b; border-radius: 4px; font-size: 12px; border-left: 3px solid #475569; }
+  .fl-row.roof { border-left-color: #38bdf8; background: #172554; }
+  .fl-row.match { background: #065f46; border-left-color: #34d399; color: #fff; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11px; }
+  th, td { text-align: left; padding: 5px; border-bottom: 1px solid #1f2937; }
+  th { color: #94a3b8; }
+  .vtag { font-weight: 700; color: #fbbf24; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>ARCHER HOUSE — PLUMBER'S 18-STACK &amp; VALVE FINDER</h1>
+      <div class="sub">Cross-referenced from 1981 Architectural Plans (Ground–4th) &amp; Roofspace Survey</div>
+    </div>
+    <button onclick="window.location.href='index.html'">← Back to Main Plant</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" id="q" placeholder="Type flat number or wing (e.g. 16, 38b, 72, 86, NW)..." oninput="render()">
+    <button onclick="document.getElementById('q').value=''; render();">Show All 18 Stacks</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+<script>
+const stacks = new Array(
+  {
+    id: "S1", title: "Stack 1 — SW Corner (Lift 1 West)", roof: "Flat 59 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 59 (Single-Storey)", "3rd Floor: Flat 60 (Duplex Entry)", "2nd Floor: Flat 9 (by Lift 1)", "1st Floor: Flat 4 / Lift 1 Lobby", "Ground: Bin Store / Walkway (Lift 1)"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV59 ??", r: "IV59 ??", c: "IV59 ??" })
+  },
+  {
+    id: "S2", title: "Stack 2 — North Wing (West-Centre)", roof: "Flat 63 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 63 (Duplex Upper)", "3rd Floor: Flat 61 & Flat 62", "2nd Floor: Flat 9 & Flat 18", "1st Floor: Flat 5", "Ground: Flat 2"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV63 ??", r: "IV63 ??", c: "IV63 ??" })
+  },
+  {
+    id: "S3", title: "Stack 3 — North Wing (East-Centre)", roof: "Flat 65 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 65 (Duplex Upper)", "3rd Floor: Flat 64 & Flat 66", "2nd Floor: Flat 18 & Flat 19", "1st Floor: Flat 13 & Flat 14", "Ground: Flat 10 & Flat 11"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV65 ??", r: "IV65 ??", c: "IV65 ??" })
+  },
+  {
+    id: "S4", title: "Stack 4 — NW Corner (North Bay)", roof: "Flat 67 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 67 (Single-Storey)", "3rd Floor: Flat 66 & Flat 69", "2nd Floor: Flat 19 & Flat 20", "1st Floor: Flat 14 & Flat 15", "Ground: Flat 11 & Flat 11a"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV67 ??", r: "IV67 ??", c: "IV67 ??" })
+  },
+  {
+    id: "S5", title: "Stack 5 — NW Corner (Lift 2 East)", roof: "Flat 68 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 68 (Single-Storey)", "3rd Floor: Flat 69 & Flat 70", "2nd Floor: Flat 20 & Flat 21", "1st Floor: Flat 15 & Flat 16", "Ground: Flat 11a, Bin Store & Flat 12"),
+    valves: new Array({ z: "Flat 68 Branch (in 72 Roof)", f: "IV72R (DHW)", r: "IV72S (DHW)", c: "IV72Q" })
+  },
+  {
+    id: "S6", title: "Stack 6 — East Wing (Flat 72 Surveyed Pilot)", roof: "Flat 72 Roofspace (4th)", tagged: true,
+    floors: new Array("4th (Roof): Flat 72 (Duplex Upper)", "3rd Floor: Flat 70 & Flat 71", "2nd Floor: Flat 21 & Flat 22", "1st Floor: Flat 16 & Flat 17", "Ground: Flat 12 & Flat 23"),
+    valves: new Array(
+      { z: "Flat 72 Tanks Only", f: "IV72H (DHW)", r: "IV72i (DHW)", c: "IV72J" },
+      { z: "Kitchens (72,71,22,16,12)", f: "IV72K (CH)", r: "IV72L (CH)", c: "IV72M" },
+      { z: "Bathrooms Riser", f: "IV72C / IV72F", r: "IV72D / IV72G", c: "IV72E" }
+    )
+  },
+  {
+    id: "S7", title: "Stack 7 — East Wing (Centre)", roof: "Flat 73 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 73 (Duplex Upper)", "3rd Floor: Flat 71 & Flat 74", "2nd Floor: Flat 22 & Flat 32", "1st Floor: Flat 17 & Flat 26", "Ground: Flat 23 & Flat 24"),
+    valves: new Array({ z: "Beds 73 (in 72 Roof)", f: "IV72B (CH)", r: "IV72A (CH)", c: "IV73 ??" })
+  },
+  {
+    id: "S8", title: "Stack 8 — NE Corner (North Bay)", roof: "Flat 78 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 78 (Single-Storey)", "3rd Floor: Flat 75 & Flat 76", "2nd Floor: Flat 32 & Flat 33", "1st Floor: Flat 26 & Flat 27", "Ground: Flat 24 & Flat 25"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV78 ??", r: "IV78 ??", c: "IV78 ??" })
+  },
+  {
+    id: "S9", title: "Stack 9 — NE Corner (Tank Room Corner)", roof: "Flat 77 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 77 (Single-Storey)", "3rd Floor: Flat 76 & Flat 79", "2nd Floor: Flat 33 & Flat 34", "1st Floor: Flat 27 & Flat 28", "Ground: Flat 25 & Flat 25a"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV77 ??", r: "IV77 ??", c: "IV77 ??" })
+  },
+  {
+    id: "S10", title: "Stack 10 — South Wing (Lift 3 East)", roof: "Flat 80 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 80 (Duplex Upper)", "3rd Floor: Flat 81 (by Lift 3)", "2nd Floor: Flat 34 & Flat 35", "1st Floor: Flat 28 & Flat 29", "Ground: Lift 3 Motor, Bin Store & 25b"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV80 ??", r: "IV80 ??", c: "IV80 ??" })
+  },
+  {
+    id: "S11", title: "Stack 11 — South Wing (Over Boiler Room)", roof: "Flat 83 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 83 (Duplex Upper)", "3rd Floor: Flat 82", "2nd Floor: Flat 35 & Flat 36", "1st Floor: Flat 29 & Flat 30", "Ground: Boiler Room & Launderette"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV83 ??", r: "IV83 ??", c: "IV83 ??" })
+  },
+  {
+    id: "S12", title: "Stack 12 — South Wing (Over Pump Room)", roof: "Flat 84 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 84 (Duplex Upper)", "3rd Floor: Flat 85", "2nd Floor: Flat 36 & Flat 37", "1st Floor: Flat 30 & Flat 31", "Ground: Pump Room & Gas Meter Room"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV84 ??", r: "IV84 ??", c: "IV84 ??" })
+  },
+  {
+    id: "S13", title: "Stack 13 — South Wing (West-Centre)", roof: "Flat 86 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 86 (Duplex Upper)", "3rd Floor: Flat 85 & Flat 87", "2nd Floor: Flat 37 & Flat 45", "1st Floor: Flat 31 & Flat 40", "Ground: Flat 38c & Walkway"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV86 ??", r: "IV86 ??", c: "IV86 ??" })
+  },
+  {
+    id: "S14", title: "Stack 14 — South Wing (Lift 4 East)", roof: "Flat 88 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 88 (Duplex Upper)", "3rd Floor: Flat 87 & Flat 89", "2nd Floor: Flat 46 & Flat 47", "1st Floor: Flat 41 & Flat 42", "Ground: Flat 38a, 38b & Lift 4"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV88 ??", r: "IV88 ??", c: "IV88 ??" })
+  },
+  {
+    id: "S15", title: "Stack 15 — SE Corner (Vicarage Cres)", roof: "Flat 51 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 51 (Single-Storey)", "3rd Floor: Flat 52 & Flat 53", "2nd Floor: Flat 47, 48 & 49", "1st Floor: Flat 42 & Flat 43", "Ground: Flat 38, 38a & Bin Store"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV51 ??", r: "IV51 ??", c: "IV51 ??" })
+  },
+  {
+    id: "S16", title: "Stack 16 — West Wing (South Bay)", roof: "Flat 55 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 55 (Duplex Upper)", "3rd Floor: Flat 53 & Flat 54", "2nd Floor: Flat 49 & Flat 50", "1st Floor: Flat 43 & Flat 44", "Ground: Flat 39 (Porter) & Entrance"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV55 ??", r: "IV55 ??", c: "IV55 ??" })
+  },
+  {
+    id: "S17", title: "Stack 17 — West Wing (North Bay)", roof: "Flat 56 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 56 (Duplex Upper)", "3rd Floor: Flat 54 & Flat 57", "2nd Floor: Flat 50 & Flat 6", "1st Floor: Flat 44 & Flat 3", "Ground: Entrance Archway & Flat 1"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV56 ??", r: "IV56 ??", c: "IV56 ??" })
+  },
+  {
+    id: "S18", title: "Stack 18 — SW Corner (South Bay)", roof: "Flat 58 Roofspace (4th)", tagged: false,
+    floors: new Array("4th (Roof): Flat 58 (Duplex Upper)", "3rd Floor: Flat 58 (Duplex Entry)", "2nd Floor: Flat 7 & Flat 8", "1st Floor: Flat 3 & Flat 4", "Ground: Flat 1 & Flat 1a"),
+    valves: new Array({ z: "CH & DHW Drops", f: "IV58 ??", r: "IV58 ??", c: "IV58 ??" })
+  }
+);
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  const isFlatQuery = /^\d+[a-z]?$/.test(q);
+  const flatRegex = isFlatQuery ? new RegExp('\\b' + q + '\\b', 'i') : null;
+
+  stacks.forEach(function(st) {
+        const cleanFloors = st.floors.map(function(f) {
+      return f.replace(/^.*?: /, '').replace(/Lift \d+/gi, '');
+
+    });
+
+    let stackMatched = false;
+    if (!q) {
+      stackMatched = true;
+    } else if (isFlatQuery) {
+      stackMatched = cleanFloors.some(function(cf) { return flatRegex.test(cf); });
+    } else {
+      const blob = (st.title + ' ' + st.roof + ' ' + cleanFloors.join(' ')).toLowerCase();
+      stackMatched = blob.includes(q);
+    }
+
+    if (!stackMatched) return;
+
+    let flHtml = '';
+    st.floors.forEach(function(fl, idx) {
+      const flatPart = cleanFloors.at(idx);
+      const isMatch = q && (isFlatQuery ? flatRegex.test(flatPart) : flatPart.toLowerCase().includes(q));
+      flHtml += '<div class="fl-row' + (idx === 0 ? ' roof' : '') + (isMatch ? ' match' : '') + '">' + fl + '</div>';
+    });
+
+    let vHtml = '';
+    st.valves.forEach(function(v) {
+      vHtml += '<tr><td>' + v.z + '</td><td class="vtag">' + v.f + '</td><td class="vtag">' + v.r + '</td><td class="vtag">' + v.c + '</td></tr>';
+    });
+
+    grid.innerHTML += '<div class="card' + (q ? ' hit' : '') + '">' +
+      '<h2>' + st.title + '</h2>' +
+      '<span class="badge ' + (st.tagged ? 'ok' : 'todo') + '">' + st.roof + ' • ' + (st.tagged ? 'TAGGED PILOT' : 'UNLABELLED') + '</span>' +
+      flHtml +
+      '<table><tr><th>Drop</th><th>Flow</th><th>Return</th><th>CW</th></tr>' + vHtml + '</table>' +
+    '</div>';
+  });
+}
+
+
+render();
+</script>
+</body>
+</html>
