@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARCHER HOUSE // HNTAS STRATEGIC &amp; O&amp;M MATRIX</title>
+  <style>
+    :root {
+      --bg-void: #040706;
+      --phosphor-green: #39ff88;
+      --phosphor-dim: #124728;
+      --amber-alert: #ffb000;
+      --panel-bg: rgba(7, 15, 12, 0.96);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--phosphor-green);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      padding-top: 50px;
+      overflow-x: hidden;
+      background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+      background-size: 100% 4px;
+    }
+
+    /* --- TOP HEADER + MINI 3x3 SWITCHER --- */
+    .sub-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--phosphor-green);
+      padding: 0 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      z-index: 200;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .switcher-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .mini-grid-btn {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px;
+      width: 34px;
+      height: 34px;
+      padding: 3px;
+      background: #0b0c0e;
+      border: 1px solid var(--phosphor-green);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .mini-grid-btn:hover {
+      box-shadow: 0 0 10px rgba(57, 255, 136, 0.55);
+      transform: scale(1.05);
+    }
+
+    .mini-dot { border-radius: 1px; opacity: 0.85; }
+
+    .c-1 { background: #ff2e3d; }
+    .c-2 { background: #4b525c; }
+    .c-3 { background: #ffdd00; }
+    .c-4 { background: #00e65b; }
+    .c-5 { background: #d97b38; }
+    .c-6 { background: #b54cff; }
+    .c-7 { background: #2684ff; }
+    .c-8 { background: #ffffff; }
+    .c-9 { background: #ff7b1c; }
+
+    .switcher-menu {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      width: 340px;
+      background: var(--panel-bg);
+      border: 1px solid var(--phosphor-green);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
+      padding: 0.75rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.6rem;
+      z-index: 300;
+    }
+
+    .switcher-menu.open { display: flex; }
+
+    .menu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      border-bottom: 1px dashed var(--phosphor-dim);
+      padding-bottom: 0.4rem;
+    }
+
+    .home-link { color: var(--amber-alert); text-decoration: none; font-weight: bold; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .menu-tile {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0.5rem 0.35rem;
+      min-height: 54px;
+      text-decoration: none;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.2;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .page-heading { font-size: 0.88rem; font-weight: bold; letter-spacing: 0.05em; }
+    .page-heading span { color: var(--amber-alert); }
+
+    /* Level Toggle Switch in Header */
+    .level-toggle {
+      display: flex;
+      border: 1px solid var(--phosphor-green);
+    }
+
+    .lvl-btn {
+      background: transparent;
+      color: var(--phosphor-green);
+      border: none;
+      padding: 0.35rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .lvl-btn.active {
+      background: var(--amber-alert);
+      color: #040706;
+    }
+
+    /* --- MAIN SPLIT LAYOUT --- */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      min-height: calc(100vh - 50px);
+    }
+
+    /* Left: Matrix Arena */
+    .matrix-arena {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Column Axis Headers (HNTAS 3 Physical Elements) */
+    .col-headers {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: 36px repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--amber-alert);
+      letter-spacing: 0.04em;
+    }
+
+    .col-tag {
+      border: 1px dashed var(--phosphor-dim);
+      padding: 0.3rem 0.25rem;
+      background: rgba(255, 176, 0, 0.06);
+    }
+
+    /* Matrix with Row Labels */
+    .matrix-shell {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+    }
+
+    .row-headers {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .row-tag {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--phosphor-green);
+      border: 1px dashed var(--phosphor-dim);
+      padding: 0.25rem;
+      letter-spacing: 0.06em;
+    }
+
+    /* 3x3 Signature Grid in Nostromo Wireframe + Hue Accent */
+    .grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+
+    .node-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      text-align: left;
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      border-color: #ffffff;
+    }
+
+    .node-card.selected {
+      border: 2px solid var(--amber-alert);
+      box-shadow: 0 0 18px rgba(255, 176, 0, 0.45);
+    }
+
+    /* Mid-luminance signature backgrounds matching index.html */
+    .bg-1 { background-color: rgba(143, 36, 44, 0.85); }
+    .bg-2 { background-color: rgba(31, 34, 38, 0.92); }
+    .bg-3 { background-color: rgba(140, 118, 28, 0.85); }
+    .bg-4 { background-color: rgba(36, 107, 65, 0.85); }
+    .bg-5 { background-color: rgba(105, 69, 46, 0.85); }
+    .bg-6 { background-color: rgba(92, 46, 133, 0.85); }
+    .bg-7 { background-color: rgba(36, 82, 143, 0.85); }
+    .bg-8 { background-color: rgba(107, 114, 128, 0.85); }
+    .bg-9 { background-color: rgba(148, 72, 28, 0.85); }
+
+    .node-code {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 0.25rem;
+    }
+
+    .node-title {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      margin: 0.45rem 0;
+    }
+
+    .node-kpi {
+      font-size: 0.68rem;
+      color: #ffdd00;
+      font-weight: bold;
+    }
+
+    /* Right: MU/TH/UR Briefing Console */
+    aside.console {
+      background: var(--panel-bg);
+      border-left: 1px solid var(--phosphor-green);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .console-box {
+      border: 1px solid var(--phosphor-dim);
+      padding: 0.85rem;
+      background: rgba(57, 255, 136, 0.03);
+    }
+
+    .console-box h2 {
+      font-size: 0.85rem;
+      color: var(--amber-alert);
+      border-bottom: 1px dashed var(--phosphor-dim);
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .console-title {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.45rem;
+    }
+
+    .console-desc {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: rgba(57, 255, 136, 0.9);
+    }
+
+    .lever-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+    }
+
+    .lever-list li {
+      padding: 0.4rem 0.55rem;
+      border-left: 2px solid var(--amber-alert);
+      background: rgba(255, 176, 0, 0.08);
+      line-height: 1.35;
+    }
+
+    .drill-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--phosphor-green);
+      color: #040706;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.82rem;
+      padding: 0.65rem;
+      margin-top: auto;
+      border: 1px solid var(--phosphor-green);
+    }
+
+    .drill-btn:hover {
+      background: var(--amber-alert);
+      border-color: var(--amber-alert);
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.console { border-left: none; border-top: 1px solid var(--phosphor-green); }
+      .page-heading { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header with Mini 3x3 Switcher & Level Toggle -->
+  <header class="sub-header">
+    <div class="header-left">
+      <div class="switcher-wrap" id="switcherWrap">
+        <button class="mini-grid-btn" id="switcherBtn" title="Sector Quick Jump">
+          <span class="mini-dot c-1"></span>
+          <span class="mini-dot c-2"></span>
+          <span class="mini-dot c-3"></span>
+          <span class="mini-dot c-4"></span>
+          <span class="mini-dot c-5"></span>
+          <span class="mini-dot c-6"></span>
+          <span class="mini-dot c-7"></span>
+          <span class="mini-dot c-8"></span>
+          <span class="mini-dot c-9"></span>
+        </button>
+                <nav class="switcher-menu" id="switcherMenu">
+          <div class="menu-top">
+            <span>TECHNICAL SECTORS</span>
+            <a href="index.html" class="home-link">[ FULL 3×3 SIGNATURE GRID ]</a>
+          </div>
+          <div class="menu-grid">
+            <a href="plant.html" class="menu-tile c-1" style="color:#fff;">Boiler Plant</a>
+            <a href="controls.html" class="menu-tile c-2" style="color:#fff;">Controls &amp; BMS</a>
+            <a href="dhw.html" class="menu-tile c-3" style="color:#111;">Thermal &amp; DHW</a>
+
+            <a href="risers.html" class="menu-tile c-4" style="color:#0b2615;">3D Risers</a>
+            <a href="valves.html" class="menu-tile c-5" style="color:#fff;">Valve Table</a>
+            <a href="hius.html" class="menu-tile c-6" style="color:#fff;">Flat HIUs</a>
+
+            <a href="metering.html" class="menu-tile c-7" style="color:#fff;">Metering</a>
+            <a href="compliance.html" class="menu-tile c-8" style="color:#111;">Ofgem &amp; Assets</a>
+            <a href="emergency.html" class="menu-tile c-9" style="color:#111;">Emergency Plan</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="page-heading">
+        ARCHER HOUSE // <span>HNTAS MODERNISATION &amp; O&amp;M MIND-MAP</span>
+      </div>
+    </div>
+
+    <div class="level-toggle">
+      <button class="lvl-btn active" id="btnStrategic">[ LEVEL 1: HNTAS STRATEGY ]</button>
+      <button class="lvl-btn" id="btnTechnical">[ LEVEL 2: O&amp;M MANUAL ]</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: Interactive 3x3 Strategic Mind-Map -->
+    <section class="matrix-arena">
+      <div class="col-headers">
+        <div></div>
+        <div class="col-tag">COL 1 // ENERGY CENTRE</div>
+        <div class="col-tag">COL 2 // DISTRIBUTION</div>
+        <div class="col-tag">COL 3 // DWELLING INTERFACE</div>
+      </div>
+
+      <div class="matrix-shell">
+        <div class="row-headers">
+          <div class="row-tag" id="rowLbl1">ROW 1 // BASELINE</div>
+          <div class="row-tag" id="rowLbl2">ROW 2 // UPGRADE</div>
+          <div class="row-tag" id="rowLbl3">ROW 3 // ASSURANCE</div>
+        </div>
+
+        <div class="grid-3x3" id="matrixGrid">
+          <!-- 9 Cards rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Nostromo Briefing Console -->
+    <aside class="console">
+      <div class="console-box">
+        <h2 id="conBadge">HNTAS STRATEGIC NODE // 01</h2>
+        <div class="console-title" id="conTitle">Energy Centre Baseline &amp; Plant Audit</div>
+        <p class="console-desc" id="conDesc"></p>
+      </div>
+
+      <div class="console-box">
+        <h2>KEY MODERNISATION &amp; HNTAS LEVERS</h2>
+        <ul class="lever-list" id="conLevers"></ul>
+      </div>
+
+      <a href="plant.html" class="drill-btn" id="conLink">[ OPEN LINKED TECHNICAL SCHEMATIC -&gt; ]</a>
+    </aside>
+  </main>
+
+  <script>
+    const nodes = [
+      {
+        id: "01",
+        bg: "bg-1",
+        stratTitle: "Energy Centre Baseline & Plant Audit",
+        stratKpi: "TARGET: BOILER CONDENSING",
+        techTitle: "Boiler Plant & Primary Loop",
+        techKpi: "SECTOR 01 // GENERATION",
+        desc: "Establishes the verified baseline of Archer House's existing gas boilers, primary circulation pumps, and current flow/return setpoints prior to HNTAS registration.",
+        levers: [
+          "Audit boiler cascade sequencing and modulation turndown ratios",
+          "Log existing primary header flow/return temperatures (currently ~72°C / 58°C)",
+          "Compile nameplate capacities (kW) & install dates for Ofgem Asset Register"
+        ],
+        linkText: "[ OPEN SECTOR 01: BOILER PLANT SCHEMATIC -> ]",
+        href: "plant.html"
+      },
+      {
+        id: "02",
+        bg: "bg-2",
+        stratTitle: "Network Topology & Heat-Loss Mapping",
+        stratKpi: "TARGET: CUT STANDING LOSS",
+        techTitle: "Building Riser & Floor Schematic",
+        techKpi: "SECTOR 04 // 3D RISERS",
+        desc: "Maps the physical geometry of the 4 vertical lift-core risers and 5 floor rings to pinpoint long dead-legs, uninsulated valves, and summer corridor overheating.",
+        levers: [
+          "Identify continuous 24/7 circulation loops causing high summer gas burn",
+          "Audit missing valve jackets and exposed flanges in basement & risers",
+          "Verify isolation capability across NW, NE, SE, and SW cores"
+        ],
+        linkText: "[ OPEN SECTOR 04: 3D EXPLODED RISER SCHEMATIC -> ]",
+        href: "risers.html"
+      },
+      {
+        id: "03",
+        bg: "bg-3",
+        stratTitle: "Stored DHW & Dwelling Interface Audit",
+        stratKpi: "TARGET: LEGIONELLA & LOSSES",
+        techTitle: "Thermal Storage & DHW Generation",
+        techKpi: "SECTOR 03 // DHW STORAGE",
+        desc: "Evaluates the operational burden of maintaining legacy stored hot water cylinders and the 4th-floor tank room versus modern instantaneous delivery.",
+        levers: [
+          "Quantify standing heat loss from 24/7 cylinder reheat loops",
+          "Review L8 Legionella inspection & tank room maintenance overheads",
+          "Assess flat-by-flat pipework access for future HIU retrofits"
+        ],
+        linkText: "[ OPEN SECTOR 06: LEGACY VS HIU COMPARISON -> ]",
+        href: "hius.html"
+      },
+      {
+        id: "04",
+        bg: "bg-4",
+        stratTitle: "Low-Temperature Regime & Heat-Pump Readiness",
+        stratKpi: "TARGET: LOWER FLOW / VWART",
+        techTitle: "Controls, BMS & Fault States",
+        techKpi: "SECTOR 02 // BMS LOGIC",
+        desc: "Lowers primary delivery temperatures via weather compensation and drives down Volume-Weighted Average Return Temperature (VWART) to meet HNTAS efficiency targets.",
+        levers: [
+          "Implement weather-compensated flow setpoints (e.g. 60°C–70°C modulated)",
+          "Bring return temperatures below 32°C so existing boilers condense at peak efficiency",
+          "De-risk future transition to communal Air Source Heat Pumps (ASHPs)"
+        ],
+        linkText: "[ OPEN SECTOR 02: CONTROLS & BMS LOGIC -> ]",
+        href: "controls.html"
+      },
+      {
+        id: "05",
+        bg: "bg-5",
+        stratTitle: "Pipe Run Rationalisation & Hydraulic Balancing",
+        stratKpi: "TARGET: SHORTEN ACTIVE RUNS",
+        techTitle: "Valve & Isolation Lookup Table",
+        techKpi: "SECTOR 05 // VALVE TABLE",
+        desc: "Shortens active hot-water runs, eliminates redundant bypasses, and installs Differential Pressure Control Valves (DPCVs) so every flat gets stable flow.",
+        levers: [
+          "Eliminate unnecessary 24/7 secondary DHW recirculation loops",
+          "Install & commission DPCVs and strainers on all 4 riser cores",
+          "Tag and log every isolation valve for rapid maintenance shut-offs"
+        ],
+        linkText: "[ OPEN SECTOR 05: VALVE & ISOLATION TABLE -> ]",
+        href: "valves.html"
+      },
+      {
+        id: "06",
+        bg: "bg-6",
+        stratTitle: "On-Demand HIU & Dwelling Transition",
+        stratKpi: "TARGET: BESA TWIN-PLATE HIU",
+        techTitle: "Apartment HIUs & Secondary Circuits",
+        techKpi: "SECTOR 06 // FLAT HIUs",
+        desc: "Phased roadmap to replace stored hot water with BESA-tested instantaneous twin-plate HIUs—delivering hot water only on demand with zero water mixing.",
+        levers: [
+          "Check DS 439 peak diversity capacity across existing 54mm risers",
+          "Specify BESA-tested HIUs with low return temp & keep-warm off",
+          "Eliminate 4th-floor tank dependency & bulk hot water storage risks"
+        ],
+        linkText: "[ OPEN SECTOR 06: INTERACTIVE HIU SIMULATOR -> ]",
+        href: "hius.html"
+      },
+      {
+        id: "07",
+        bg: "bg-7",
+        stratTitle: "Metering & Temperature Monitoring (MMS)",
+        stratKpi: "TARGET: HNTAS MILESTONE 2A",
+        techTitle: "Metering & Billing Architecture",
+        techKpi: "SECTOR 07 // M-BUS & AMR",
+        desc: "Aligns bulk plant meters, riser temperature sensors, and flat-level ultrasonic M-Bus heat meters with the HNTAS Metering & Monitoring Standard.",
+        levers: [
+          "Continuous flow/return temperature & delta-T monitoring at plant & risers",
+          "Automated M-Bus/AMR consumption data for transparent kWh billing",
+          "Early fault detection when a flat HIU sticks open or raises return temps"
+        ],
+        linkText: "[ OPEN SECTOR 07: METERING ARCHITECTURE -> ]",
+        href: "metering.html"
+      },
+      {
+        id: "08",
+        bg: "bg-8",
+        stratTitle: "Ofgem Registration & HNTAS Roadmap",
+        stratKpi: "DEADLINE: 26 JAN 2027",
+        techTitle: "Ofgem Registration & Asset Register",
+        techKpi: "SECTOR 08 // COMPLIANCE",
+        desc: "Tracks statutory milestones from initial Ofgem registration (Jan 2027) through your Heat Network Performance Improvement Plan to full HNTAS certification.",
+        levers: [
+          "Milestone 1: Ofgem Registration & Material Asset Register submission",
+          "Milestone 2–3: Metering upgrade & Performance Improvement Plan (PIP)",
+          "Maintain Energy Ombudsman membership & SMRI governance records"
+        ],
+        linkText: "[ OPEN SECTOR 08: OFGEM ASSET REGISTER -> ]",
+        href: "compliance.html"
+      },
+      {
+        id: "09",
+        bg: "bg-9",
+        stratTitle: "Resident Protection, Costs & Continuity",
+        stratKpi: "TARGET: ZERO UNPLANNED OUTAGE",
+        techTitle: "Emergency Continuity & Vulnerability Plan",
+        techKpi: "SECTOR 09 // RESILIENCE",
+        desc: "Balances capital expenditure phasing with resident communication, Priority Services Register (PSR) safeguards, and emergency heat continuity during works.",
+        levers: [
+          "Phased flat-by-flat HIU changeover schedule minimizing disruption",
+          "Priority Services Register (PSR) protocols for vulnerable residents",
+          "Documented emergency isolation & temporary boiler contingency plan"
+        ],
+        linkText: "[ OPEN SECTOR 09: EMERGENCY CONTINUITY PLAN -> ]",
+        href: "emergency.html"
+      }
+    ];
+
+    const gridEl = document.getElementById('matrixGrid');
+    const btnStrategic = document.getElementById('btnStrategic');
+    const btnTechnical = document.getElementById('btnTechnical');
+
+    let currentMode = 'strategic';
+    let selectedIndex = 0;
+
+    function renderGrid() {
+      gridEl.innerHTML = nodes.map((n, idx) => {
+        const title = currentMode === 'strategic' ? n.stratTitle : n.techTitle;
+        const kpi = currentMode === 'strategic' ? n.stratKpi : n.techKpi;
+        const isSelected = idx === selectedIndex ? 'selected' : '';
+
+        return `
+          <button class="node-card ${n.bg} ${isSelected}" data-idx="${idx}">
+            <div class="node-code">
+              <span>NODE // ${n.id}</span>
+              <span>[+]</span>
+            </div>
+            <div class="node-title">${title}</div>
+            <div class="node-kpi">${kpi}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.node-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedIndex = Number(card.dataset.idx);
+          renderGrid();
+          updateConsole();
+        });
+      });
+    }
+
+    function updateConsole() {
+      const n = nodes[selectedIndex];
+      const prefix = currentMode === 'strategic' ? 'HNTAS STRATEGIC NODE' : 'O&M TECHNICAL SECTOR';
+      const title = currentMode === 'strategic' ? n.stratTitle : n.techTitle;
+
+      document.getElementById('conBadge').textContent = `${prefix} // ${n.id}`;
+      document.getElementById('conTitle').textContent = title;
+      document.getElementById('conDesc').textContent = n.desc;
+      document.getElementById('conLevers').innerHTML = n.levers.map(l => `<li>${l}</li>`).join('');
+
+      const linkEl = document.getElementById('conLink');
+      linkEl.textContent = n.linkText;
+      linkEl.href = n.href;
+    }
+
+    btnStrategic.addEventListener('click', () => {
+      currentMode = 'strategic';
+      btnStrategic.classList.add('active');
+      btnTechnical.classList.remove('active');
+      document.getElementById('rowLbl1').textContent = 'ROW 1 // BASELINE';
+      document.getElementById('rowLbl2').textContent = 'ROW 2 // UPGRADE';
+      document.getElementById('rowLbl3').textContent = 'ROW 3 // ASSURANCE';
+      renderGrid();
+      updateConsole();
+    });
+
+    btnTechnical.addEventListener('click', () => {
+      currentMode = 'technical';
+      btnTechnical.classList.add('active');
+      btnStrategic.classList.remove('active');
+      document.getElementById('rowLbl1').textContent = 'ROW 1 // PLANT';
+      document.getElementById('rowLbl2').textContent = 'ROW 2 // NETWORK';
+      document.getElementById('rowLbl3').textContent = 'ROW 3 // COMPLIANCE';
+      renderGrid();
+      updateConsole();
+    });
+
+    const switcherBtn = document.getElementById('switcherBtn');
+    const switcherMenu = document.getElementById('switcherMenu');
+    const switcherWrap = document.getElementById('switcherWrap');
+
+    switcherBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      switcherMenu.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!switcherWrap.contains(e.target)) {
+        switcherMenu.classList.remove('open');
+      }
+    });
+
+    renderGrid();
+    updateConsole();
+  </script>
+
+</body>
+</html>
+
+
+
