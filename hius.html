@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HIUs | District Heating Asset Portal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+    header {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 1.5rem 2rem;
+      border-bottom: 4px solid #0284c7;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+    nav {
+      background-color: #1e293b;
+      padding: 0 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+    }
+    nav a:hover {
+      color: #ffffff;
+      background-color: #334155;
+    }
+    nav a.active {
+      color: #ffffff;
+      border-bottom-color: #38bdf8;
+      background-color: #0f172a;
+    }
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      color: #0f172a;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      color: #0369a1;
+      margin: 1rem 0 0.4rem 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    .grid-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1.25rem;
+    }
+    .grid-item h4 {
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-crit { background: #fee2e2; color: #991b1b; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+    }
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+    ul {
+      margin-left: 1.25rem;
+      margin-top: 0.5rem;
+    }
+    li {
+      margin-bottom: 0.4rem;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.5rem 1rem;
+      background-color: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .btn:hover {
+      background-color: #0369a1;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>District Heating &amp; Communal Network Portal</h1>
+    <p>Technical Asset Register, Diagnostics &amp; Maintenance Strategy</p>
+  </header>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="risers.html">Risers</a>
+    <a href="valves.html">Valves</a>
+    <a href="hius.html" class="active">HIUs</a>
+    <a href="strategy.html">Strategy</a>
+  </nav>
+  <main>
+    <div class="card">
+      <h2>Heat Interface Units (HIUs)</h2>
+      <p>Indirect twin-plate or single-plate Heat Interface Units transfer thermal energy from the communal primary network into each dwelling's domestic hot water (DHW) and space heating (SH) circuits without mixing primary and secondary water.</p>
+
+      <h3>Critical Performance Controls</h3>
+      <ul>
+        <li><strong>DHW Priority &amp; Keep-Warm Mode:</strong> Electronic or mechanical proportional control delivers 50&deg;C&ndash;55&deg;C hot water within seconds while minimizing standby primary flow during idle periods.</li>
+        <li><strong>Return Temperature Limitation:</strong> Modulating primary control valves throttle flow when secondary return temperatures rise, preserving low network VWART.</li>
+        <li><strong>MID-Compliant Heat Metering:</strong> Ultrasonic flow sensors paired with matched PT500 temperature probes track kWh consumption, flow rate, and real-time &Delta;T.</li>
+        <li><strong>Secondary Expansion &amp; Safety:</strong> Integrated expansion vessel, pressure relief valve (PRV), and filling loop for closed-loop space heating circuits.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>HIU Fault Triage &amp; Commissioning Checklist</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Symptom</th>
+            <th>Probable Root Cause</th>
+            <th>Diagnostic Check</th>
+            <th>Corrective Remedy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>High Standby Return Temp (&gt;45&deg;C)</td>
+            <td>Passing primary control valve or aggressive keep-warm setting</td>
+            <td>Log primary flow rate on heat meter with all taps closed</td>
+            <td>Adjust keep-warm target or replace actuator/cartridge</td>
+          </tr>
+          <tr>
+            <td>Lukewarm DHW at High Flow</td>
+            <td>Scaled secondary DHW plate or fouled primary strainer</td>
+            <td>Compare primary &Delta;T against secondary DHW outlet temp</td>
+            <td>Clean primary strainer; descale or swap DHW heat exchanger</td>
+          </tr>
+          <tr>
+            <td>No Space Heating Output</td>
+            <td>Airlocked secondary pump, low system pressure, or stuck zone valve</td>
+            <td>Check secondary pressure gauge (1.0&ndash;1.5 bar) &amp; pump status</td>
+            <td>Top up filling loop, vent pump, and verify thermostat call</td>
+          </tr>
+          <tr>
+            <td>Meter Communication Offline</td>
+            <td>M-Bus / Wireless M-Bus wiring fault or depleted meter battery</td>
+            <td>Inspect M-Bus terminal voltage and meter LCD fault codes</td>
+            <td>Repair bus termination or replace meter module</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <footer>
+    District Heating Engineering &amp; Asset Management Documentation
+  </footer>
+</body>
+</html>

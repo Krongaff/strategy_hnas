@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valves | District Heating Asset Portal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+    header {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 1.5rem 2rem;
+      border-bottom: 4px solid #0284c7;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+    nav {
+      background-color: #1e293b;
+      padding: 0 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+    }
+    nav a:hover {
+      color: #ffffff;
+      background-color: #334155;
+    }
+    nav a.active {
+      color: #ffffff;
+      border-bottom-color: #38bdf8;
+      background-color: #0f172a;
+    }
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      color: #0f172a;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      color: #0369a1;
+      margin: 1rem 0 0.4rem 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    .grid-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1.25rem;
+    }
+    .grid-item h4 {
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-crit { background: #fee2e2; color: #991b1b; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+    }
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+    ul {
+      margin-left: 1.25rem;
+      margin-top: 0.5rem;
+    }
+    li {
+      margin-bottom: 0.4rem;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.5rem 1rem;
+      background-color: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .btn:hover {
+      background-color: #0369a1;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>District Heating &amp; Communal Network Portal</h1>
+    <p>Technical Asset Register, Diagnostics &amp; Maintenance Strategy</p>
+  </header>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="risers.html">Risers</a>
+    <a href="valves.html" class="active">Valves</a>
+    <a href="hius.html">HIUs</a>
+    <a href="strategy.html">Strategy</a>
+  </nav>
+  <main>
+    <div class="card">
+      <h2>Isolation, Balancing &amp; Control Valves</h2>
+      <p>Properly sized and functioning valves stabilize differential pressure across dwellings, enable safe isolation during maintenance, and protect downstream Heat Interface Units from debris.</p>
+
+      <div class="grid">
+        <div class="grid-item">
+          <h4>Differential Pressure Control Valves (DPCVs)</h4>
+          <p>Installed at riser bases or floor laterals to absorb excess pump head, preventing high-velocity noise and hunting across HIU control valves.</p>
+        </div>
+        <div class="grid-item">
+          <h4>Y-Strainers &amp; Magnetic Dirt Separators</h4>
+          <p>Protect fine-tolerance PICVs and plate heat exchangers from magnetite sludge. Require scheduled blowdown and mesh cleaning.</p>
+        </div>
+        <div class="grid-item">
+          <h4>Quarter-Turn &amp; Double Regulating Valves</h4>
+          <p>WRAS/EN-compliant brass or ductile iron isolation valves exercised annually to prevent spindle seizure during emergency shutdowns.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Valve Maintenance &amp; Diagnostics Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Valve Type</th>
+            <th>Typical Location</th>
+            <th>Common Failure Mode</th>
+            <th>Preventive Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>DPCV + Partner Valve</td>
+            <td>Riser Base / Floor Lateral</td>
+            <td>Blocked impulse capillary tube or ruptured diaphragm</td>
+            <td>Verify &Delta;P across partner valve; flush impulse line</td>
+          </tr>
+          <tr>
+            <td>Y-Type Mesh Strainer</td>
+            <td>Primary Flow Inlet (Lateral &amp; HIU)</td>
+            <td>Magnetite clogging causing high pressure drop</td>
+            <td>Isolate, remove screen, clean, and log debris volume</td>
+          </tr>
+          <tr>
+            <td>Ball Isolation Valves</td>
+            <td>Riser Branches &amp; Dwelling Entry</td>
+            <td>Seized handle or weeping stem gland</td>
+            <td>Full-stroke exercise every 12 months; replace failed units</td>
+          </tr>
+          <tr>
+            <td>Thermal Bypass Valve</td>
+            <td>End-of-Line Riser Loop</td>
+            <td>Stuck open, elevating primary return temperatures</td>
+            <td>Check thermal actuator set-point (typically 45&deg;C&ndash;50&deg;C)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <footer>
+    District Heating Engineering &amp; Asset Management Documentation
+  </footer>
+</body>
+</html>
