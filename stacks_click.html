@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archer House — Interactive Valve & Riser Map</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0f17; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; }
+  .wrap { max-width: 1250px; width: 100%; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  h1 { font-size: 18px; color: #fff; letter-spacing: 0.3px; }
+  .sub { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  button { padding: 8px 14px; border: 1px solid #334155; border-radius: 8px; background: #1e293b; color: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 12.5px; transition: 0.15s; }
+  button:hover { background: #334155; border-color: #475569; }
+  .btn-primary { background: #065f46; border-color: #10b981; color: #ecfdf5; }
+  .btn-primary:hover { background: #047857; }
+  .btn-warn { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+  .btn-warn:hover { background: #991b1b; }
+  .btn-back { background: #1e3a5f; border-color: #38bdf8; color: #bae6fd; }
+  .btn-back:hover { background: #1e40af; }
+  .global-progress { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .global-progress strong { color: #6ee7b7; }
+  .bar { height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; flex: 1; min-width: 120px; max-width: 300px; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.3s; }
+  .plan-title { font-size: 13px; color: #7dd3fc; font-weight: 600; margin-bottom: 12px; text-align: center; }
+  .plan-grid { display: grid; grid-template-areas: "north north north" "west court east" "south south south"; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr auto; gap: 10px; }
+  .plan-north { grid-area: north; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .plan-south { grid-area: south; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .plan-west { grid-area: west; display: flex; flex-direction: column; gap: 8px; }
+  .plan-east { grid-area: east; display: flex; flex-direction: column; gap: 8px; }
+  .plan-courtyard { grid-area: court; background: #0f172a; border: 1px dashed #334155; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #475569; font-size: 13px; font-weight: 700; letter-spacing: 3px; min-height: 200px; padding: 20px; text-align: center; }
+  .plan-courtyard small { font-size: 10px; letter-spacing: 1px; color: #334155; margin-top: 6px; font-weight: 500; }
+  .roof-box { background: #1e293b; border: 1px solid #334155; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 9px 12px; cursor: pointer; min-width: 88px; text-align: center; transition: 0.15s; }
+  .roof-box:hover { background: #334155; transform: translateY(-2px); box-shadow: 0 4px 12px #00000055; }
+  .roof-box.mapped { border-left-color: #10b981; }
+  .roof-box .flat-num { font-size: 15px; font-weight: 700; color: #7dd3fc; line-height: 1.2; }
+  .roof-box.mapped .flat-num { color: #6ee7b7; }
+  .roof-box .wing-label { font-size: 9px; color: #94a3b8; margin-top: 2px; line-height: 1.2; }
+  .roof-box .tag-count { font-size: 9px; color: #f59e0b; margin-top: 3px; font-weight: 600; }
+  .roof-box .tag-count.done { color: #10b981; }
+  .roof-box.tank-room::after { content: '🛢'; font-size: 10px; margin-left: 3px; }
+  .stack-header { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
+  .stack-header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  .stack-title { font-size: 18px; font-weight: 700; color: #7dd3fc; }
+  .stack-wing { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+  .status-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 3px 11px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .badge-ok { background: #065f46; color: #6ee7b7; }
+  .badge-todo { background: #7f1d1d; color: #fca5a5; }
+  .badge-progress { background: #92400e; color: #fde68a; }
+  .stack-notes { font-size: 12px; color: #cbd5e1; background: #1e293b; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #38bdf8; margin-top: 8px; }
+  .stack-body { display: flex; gap: 14px; align-items: flex-start; }
+  .stack-svg-wrap { flex: 1; min-width: 0; background: #0f172a; border: 1px solid #1f2937; border-radius: 12px; padding: 10px; }
+  .stack-svg { width: 100%; height: auto; display: block; }
+  .props-panel { width: 320px; flex-shrink: 0; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; max-height: 640px; overflow-y: auto; }
+  .props-default { font-size: 13px; color: #94a3b8; text-align: center; padding: 30px 10px; line-height: 1.6; }
+  .props-title { font-size: 13px; font-weight: 700; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #1e293b; }
+  .prop-row { margin-bottom: 11px; }
+  .prop-row label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .prop-row input[type="text"], .prop-row select { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 12.5px; }
+  .prop-row input[type="text"]:focus, .prop-row select:focus { outline: 1px solid #38bdf8; border-color: #38bdf8; }
+  .prop-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #10b981; cursor: pointer; vertical-align: middle; }
+  .prop-warning { font-size: 11.5px; color: #fca5a5; background: #7f1d1d33; border: 1px solid #7f1d1d; border-radius: 6px; padding: 8px 10px; margin-top: 10px; line-height: 1.5; }
+  .prop-hint { font-size: 11px; color: #64748b; margin-top: 4px; font-style: italic; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; padding: 8px 4px 0 4px; font-size: 11px; color: #94a3b8; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 12px; height: 12px; border-radius: 50%; }
+  .legend-line { width: 20px; height: 4px; border-radius: 2px; }
+  .clickable:hover .hit-glow { opacity: 0.4; }
+  .stack-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #065f46; color: #ecfdf5; padding: 11px 22px; border-radius: 10px; font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 24px #00000088; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 900px) {
+    .stack-body { flex-direction: column; }
+    .props-panel { width: 100%; max-height: none; }
+  }
+  @media (max-width: 600px) {
+    .plan-grid { grid-template-columns: 1fr; grid-template-areas: "north" "east" "court" "west" "south"; }
+    .plan-courtyard { min-height: 80px; }
+    .roof-box { min-width: 70px; padding: 7px 8px; }
+    .roof-box .flat-num { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>🗺 ARCHER HOUSE — INTERACTIVE VALVE &amp; RISER MAP</h1>
+      <div class="sub">Click a roofspace on the plan → click any valve, riser or branch to view &amp; edit its properties</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button onclick="window.location.href='index.html'">← Main Plant</button>
+      <button onclick="exportCSV()">📥 Export CSV</button>
+    </div>
+  </div>
+
+  <div class="global-progress">
+    <span id="globalProgressText">Loading…</span>
+    <div class="bar"><div id="globalProgressBar" style="width:0%"></div></div>
+  </div>
+
+  <div id="app"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
+const VALVE_LETTERS = ['A','B','C','D','E','F','G','H','i','J','K','L','M','N','P','Q','R','S'];
+
+const SERVICE_OF = {
+  A:'CHR', B:'CHF', C:'DHWF', D:'DHWR', E:'CW', F:'CHF', G:'CHR', H:'DHWF', i:'DHWR',
+  J:'CW', K:'CHF', L:'CHR', M:'CW', N:'CHR', P:'CHF', Q:'CW', R:'DHWF', S:'DHWR'
+};
+
+const SERVICES = {
+  CHF:  { label: 'CH FLOW',    colour: '#ef4444', lane: 0 },
+  CHR:  { label: 'CH RETURN',  colour: '#b45309', lane: 1 },
+  DHWF: { label: 'DHW FLOW',   colour: '#f472b6', lane: 2 },
+  DHWR: { label: 'DHW RTN',    colour: '#a855f7', lane: 3 },
+  CW:   { label: 'COLD MAINS', colour: '#38bdf8', lane: 4 }
+};
+const SERVICE_ORDER = ['CHF','CHR','DHWF','DHWR','CW'];
+
+const FLAT72_ROUTE = {
+  A:[3,'73BD'], B:[3,'73BD'], C:[0,'BATH'], D:[0,'BATH'], E:[0,'BATH'],
+  F:[0,'BATH'], G:[0,'BATH'], H:[4,'72TK'], i:[4,'72TK'], J:[4,'72TK'],
+  K:[0,'KIT'], L:[0,'KIT'], M:[0,'KIT'], N:[3,'71BD'], P:[3,'71BD']
+};
+const FLAT72_CROSSFEED = ['Q','R','S'];
+
+const FLAT72_FUNCTIONS = {
+  A: "CH RTN FROM FLAT 73 BEDS",
+  B: "CH FLOW TO FLAT 73 BEDS",
+  C: "DHW FLOW ISOLATER FOR BATHROOMS",
+  D: "DHW RTN ISOLATER FOR BATHROOMS",
+  E: "CW ISOLATER FOR BATHROOMS",
+  F: "CH FLOW ISOLATER FOR BATHROOMS",
+  G: "CH RTN ISOLATER FOR BATHROOMS",
+  H: "DHW FLOW ISOLATER FOR FLAT 72 TANKS ONLY",
+  i: "DHW RTN ISOLATER FOR FLAT 72 TANKS ONLY",
+  J: "CW ISOLATER FOR FLAT 72 TANKS ONLY",
+  K: "CH FLOW ISOLATER FOR KITCHENS",
+  L: "CH RTN ISOLATER FOR KITCHENS",
+  M: "CW ISOLATER FOR KITCHENS",
+  N: "CH RTN FROM FLAT 71 BEDROOM",
+  P: "CH FLOW TO FLAT 71 BEDROOM",
+  Q: "CW ISOLATER FOR FLAT 68",
+  R: "DHW FLOW ISOLATER FOR FLAT 68",
+  S: "DHW RTN ISOLATER FOR FLAT 68"
+};
+
+const stackData = [
+  { flat: 72, wing: 'East Wing', roof: 'Flat 72 Roofspace', mapped: true, tankRoom: false,
+    f4: 'Flat 72 (Duplex Upper)', f3: 'Flats 70, 71 & 72 (Entrance)', f2: 'Flats 21 & 22', f1: 'Flat 16', f0: 'Flat 12',
+    cupboard: 'Airing cupboards sit in the central wet-core recess beside the internal stair (3rd/4th duplexes) and at the bathroom/kitchen hallway corner (Flats 70, 71, 21, 22, 16, 12).',
+    note: 'Blueprint complete: All 18 valves traced and ready for physical brass tagging.' },
+  { flat: 68, wing: 'East Wing (NW Corner)', roof: 'Flat 68 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 68', f3: 'Flat 69 (+ Lift 2 Lobby)', f2: 'Flat 20', f1: 'Flat 15', f0: 'Flat 11A (+ Bin Store)',
+    cupboard: 'Airing cupboards located in the internal hallway recess adjacent to the bathroom/kitchen core on each level (11A entered via NW ground corridor).',
+    note: 'Ground floor includes Bin Store; corner stack served via Flat 68 roofspace.' },
+  { flat: 73, wing: 'East Wing', roof: 'Flat 73 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 73 (Duplex Upper)', f3: 'Flats 73 (Entrance) & 74', f2: 'Flat 32', f1: 'Flat 17', f0: 'Flat 23',
+    cupboard: 'Airing cupboards sit beside the internal stair/kitchen core (Flat 73) and in the inner bathroom/kitchen recess (Flats 74, 32, 17, 23).',
+    note: '3rd-floor duplex straddles 2nd-floor Flat 32; bedroom drops partly isolated in Flat 72 roofspace.' },
+  { flat: 78, wing: 'East Wing', roof: 'Flat 78 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 78', f3: 'Flat 75', f2: 'Flat 33', f1: 'Flat 26', f0: 'Flats 24 & 25',
+    cupboard: 'Airing cupboards sit at the inner bathroom/kitchen junction on each floor; Ground floor divides into mirrored cupboards for Flats 24 & 25.',
+    note: 'Ground floor splits into two units (Flats 24 & 25) beneath Flat 26.' },
+  { flat: 77, wing: 'East Wing (NE Corner)', roof: 'Flat 77 Roofspace (+ Roof Tank Room)', mapped: false, tankRoom: true,
+    f4: 'Flat 77 (+ Tank Room)', f3: 'Flat 76 (+ Lift 3 Lobby)', f2: 'Flat 34', f1: 'Flats 27 & 28', f0: 'Flat 25A (+ Bin Store)',
+    cupboard: "Flat 77 tank cupboard ('TK') sits directly against the NE Roofspace Tank Room wall; lower flats have cupboards adjacent to their internal bathrooms.",
+    note: 'Adjacent to NE Roofspace Tank Room; 1st floor splits into Flats 27 & 28.' },
+  { flat: 80, wing: 'South Wing', roof: 'Flat 80 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 80 (Duplex Upper)', f3: 'Flats 79 & 80 (Entrance)', f2: 'Flat 35', f1: 'Flat 29', f0: 'Flat 25B (+ Launderette)',
+    cupboard: 'Airing cupboards sit beside the stair/kitchen core (Flat 80) and in the inner bathroom/hallway recess (Flats 79, 35, 29, 25B).',
+    note: 'Ground-floor Flat 25B sits directly beside the Launderette and Lift 3.' },
+  { flat: 83, wing: 'South Wing (Over Boiler Rm)', roof: 'Flat 83 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 83 (Duplex Upper)', f3: 'Flats 81, 82 & 83 (Entrance)', f2: 'Flat 36', f1: 'Flats 30 & 31', f0: 'Boiler Room & Pump Room (No Flats)',
+    cupboard: 'Airing cupboards sit in the inner bathroom/kitchen wet core on 1st–4th floors; no cupboards on Ground (Boiler & Pump Rooms below).',
+    note: 'Layout shift: Riser drops terminate at 1st floor above the basement Boiler & Pump Rooms.' },
+  { flat: 84, wing: 'South Wing (Over Gas Rm)', roof: 'Flat 84 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 84 (Duplex Upper)', f3: 'Flats 84 (Entrance) & 85', f2: 'Flat 37', f1: 'Flat 40', f0: 'Gas Meter Room (No Flats)',
+    cupboard: 'Airing cupboards sit beside the stair core (Flat 84) and inner bathroom/kitchen junction (Flats 85, 37, 40); Gas Meter Room occupies Ground below.',
+    note: 'Layout shift: Ground floor houses the Gas Meter Room directly beneath Flat 40.' },
+  { flat: 86, wing: 'South Wing', roof: 'Flat 86 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 86 (Duplex Upper)', f3: 'Flats 86 (Entrance) & 87', f2: 'Flats 45 & 46', f1: 'Flat 41', f0: 'Flat 38C',
+    cupboard: 'Airing cupboards sit in the central wet-core recess next to the bathroom/kitchen wall (38C entered from SE ground corridor).',
+    note: '2nd floor divides into Flats 45 & 46 above Flat 41 and Flat 38C.' },
+  { flat: 88, wing: 'South Wing (SE Corner)', roof: 'Flat 88 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 88 (Duplex Upper)', f3: 'Flats 88 & 89 (+ Lift 4)', f2: 'Flat 47', f1: 'Flat 42', f0: 'Flats 38A & 38B (+ Bin Store)',
+    cupboard: 'Airing cupboards sit adjacent to the internal bathroom/kitchen partition on each level (38A & 38B share the SE ground corridor).',
+    note: 'SE Corner stairwell stack; ground floor splits into Flats 38A & 38B.' },
+  { flat: 51, wing: 'South-East Corner', roof: 'Flat 51 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 51', f3: 'Flat 52', f2: 'Flat 48', f1: 'Flat 43', f0: 'Flat 38',
+    cupboard: 'Airing cupboards align vertically in the inner bathroom/hallway recess across all five single-storey corner flats (51, 52, 48, 43, 38).',
+    note: 'Clean 5-flat corner stack (51 → 52 → 48 → 43 → 38).' },
+  { flat: 55, wing: 'West Wing (Vicarage Cres.)', roof: 'Flat 55 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 55 (Duplex Upper)', f3: 'Flats 53 & 55 (Entrance)', f2: 'Flat 49', f1: 'Flat 44', f0: 'Flat 39 (Resident Porter)',
+    cupboard: 'Airing cupboards sit beside the internal stair/kitchen core (Flat 55) and inner bathroom/kitchen junction (Flats 53, 49, 44, 39).',
+    note: "Ground-floor Flat 39 is the Resident Porter's apartment." },
+  { flat: 56, wing: 'West Wing (Vicarage Cres.)', roof: 'Flat 56 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 56 (Duplex Upper)', f3: 'Flats 54 & 56 (Entrance)', f2: 'Flat 50', f1: 'Flat 3 (SW Corner)', f0: 'Flat 1 (SW Corner)',
+    cupboard: 'Airing cupboards sit in the inner bathroom/kitchen recess; 1st-floor Flat 3 and Ground-floor Flat 1 are large L-shaped SW corner flats.',
+    note: 'Quadrant numbering boundary between SE Corner (50) and SW Corner (3, 1).' },
+  { flat: 58, wing: 'West Wing (SW Corner)', roof: 'Flat 58 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 58 (Duplex Upper)', f3: 'Flats 57 & 58 (Entrance)', f2: 'Flats 6 & 7', f1: 'Flat 3 (North Wing)', f0: 'Flat 1A',
+    cupboard: 'Airing cupboards sit beside the stair core (Flat 58) and inner bathroom/hallway junction (Flats 57, 6, 7, 3, 1A).',
+    note: 'SW Corner stack; 2nd floor splits into Flats 6 & 7 above Flat 3 and Flat 1A.' },
+  { flat: 59, wing: 'North Wing (SW Corner)', roof: 'Flat 59 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 59', f3: 'Flat 60 (+ Lift 1 Lobby)', f2: 'Flats 8 & 9', f1: 'Flat 4', f0: 'Flat 2 (+ Bin Store)',
+    cupboard: 'Airing cupboards sit adjacent to the internal bathroom/kitchen wall on all levels (Flat 2 sits beside Lift 1 Motor Room & Bin Store).',
+    note: 'SW Corner stairwell stack above Lift 1 Motor Room & Bin Store.' },
+  { flat: 63, wing: 'North Wing', roof: 'Flat 63 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 63 (Duplex Upper)', f3: 'Flats 61, 62 & 63 (Entrance)', f2: 'Flat 18', f1: 'Flat 5', f0: 'Flat 10',
+    cupboard: 'Airing cupboards sit beside the internal stair core (Flat 63) and inner bathroom/kitchen recess (Flats 61, 62, 18, 5, 10).',
+    note: 'Quadrant numbering shifts from SW Corner (5) to NW Corner (18, 10).' },
+  { flat: 66, wing: 'North Wing', roof: 'Flat 66 Roofspace', mapped: false, tankRoom: false,
+    f4: 'Flat 66 (Duplex Upper)', f3: 'Flats 64, 65 & 66 (Entrance)', f2: 'Flat 19', f1: 'Flats 13 & 14', f0: 'Flat 11',
+    cupboard: 'Airing cupboards sit beside the stair core (Flat 65/66) and inner bathroom/kitchen recess (Flats 64, 19, 13, 14, 11).',
+    note: '1st floor splits into Flats 13 & 14 above Ground-floor Flat 11.' },
+  { flat: 67, wing: 'North Wing (NW Corner)', roof: 'Flat 67 Roofspace (+ Roof Tank Room)', mapped: false, tankRoom: true,
+    f4: 'Flat 67 (+ Tank Room)', f3: 'Flat 69 (NW Corner)', f2: 'Flat 20', f1: 'Flat 15', f0: 'Flat 11A (+ EIR)',
+    cupboard: 'Flat 67 tank cupboard sits right against the NW Roofspace Tank Room wall; lower flats align in the NW corner bathroom/kitchen wet core.',
+    note: 'Adjacent to NW Roofspace Tank Room; shares lower corner stack with Flat 68.' }
+];
+
+const PLAN_LAYOUT = {
+  north: [67, 66, 63, 59],
+  west:  [58, 56, 55],
+  east:  [68, 77, 78, 73, 72],
+  south: [80, 83, 84, 86, 88, 51]
+};
+
+/* =========================================================
+   STATE (with localStorage persistence)
+   ========================================================= */
+const state = {};
+stackData.forEach((s, i) => {
+  const valves = {};
+  VALVE_LETTERS.forEach(L => {
+    let warn = '';
+    if (s.flat === 72 && ['Q','R','S'].includes(L)) {
+      warn = "Cross-feed: this valve serves Flat 68 from Flat 72's roofspace. The stack geometry is not the same-stack pattern — verify on site before relying on it in an emergency.";
+    }
+    valves[L] = {
+      function: (s.flat === 72 && FLAT72_FUNCTIONS[L]) ? FLAT72_FUNCTIONS[L] : '',
+      label: '',
+      diameter: '',
+      condition: '',
+      warning: warn
+    };
+  });
+  const branches = {};
+  ['f4','f3','f2','f1','f0'].forEach((fk, fi) => {
+    branches[fi] = { serves: s[fk], system: '', diameter: '', notes: '' };
+  });
+  state[i] = {
+    tagged: new Set(),
+    valves,
+    riser: { code: 'R' + s.flat, diameter: '', material: '', insulation: '', notes: '' },
+    branches
+  };
+});
+
+const SAVE_KEY = 'archerhouse_valves_v1';
+function saveState() {
+  try {
+    const ser = {};
+    Object.keys(state).forEach(k => {
+      ser[k] = {
+        tagged: [...state[k].tagged],
+        valves: state[k].valves,
+        riser: state[k].riser,
+        branches: state[k].branches
+      };
+    });
+    localStorage.setItem(SAVE_KEY, JSON.stringify(ser));
+  } catch (e) { console.warn('save failed', e); }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const ser = JSON.parse(raw);
+    Object.keys(ser).forEach(k => {
+      if (!state[k]) return;
+      state[k].tagged = new Set(ser[k].tagged || []);
+      if (ser[k].valves) Object.assign(state[k].valves, ser[k].valves);
+      if (ser[k].riser) Object.assign(state[k].riser, ser[k].riser);
+      if (ser[k].branches) Object.assign(state[k].branches, ser[k].branches);
+    });
+  } catch (e) { console.warn('load failed', e); }
+}
+loadState();
+
+const appState = { view: 'plan', roof: null };
+const app = document.getElementById('app');
+const toast = document.getElementById('toast');
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove('show'), 1700);
+}
+
+function updateGlobalProgress() {
+  let total = 0, done = 0;
+  stackData.forEach((s, i) => {
+    total += VALVE_LETTERS.length;
+    done += state[i].tagged.size;
+  });
+  const pct = total === 0 ? 0 : Math.round(done / total * 100);
+  document.getElementById('globalProgressText').innerHTML =
+    `Total progress: <strong>${done}</strong> / ${total} valves tagged across ${stackData.length} roofspaces (${pct}%)`;
+  document.getElementById('globalProgressBar').style.width = pct + '%';
+}
+
+/* =========================================================
+   PLAN VIEW
+   ========================================================= */
+function renderPlan() {
+  appState.view = 'plan';
+  appState.roof = null;
+
+  const roofBoxHTML = (flatNum) => {
+    const idx = stackData.findIndex(s => s.flat === flatNum);
+    const s = stackData[idx];
+    const tagged = state[idx].tagged.size;
+    const total = VALVE_LETTERS.length;
+    const doneClass = tagged === total ? ' done' : '';
+    const mappedClass = s.mapped ? ' mapped' : '';
+    const tankClass = s.tankRoom ? ' tank-room' : '';
+    const wingShort = s.wing.replace(/ \(.*\)/, '').replace('Wing', 'W.');
+    return `<div class="roof-box${mappedClass}${tankClass}" onclick="selectRoofspace(${idx})" title="${esc(s.roof)} — click to open stack schematic">
+      <div class="flat-num">${s.flat}</div>
+      <div class="wing-label">${esc(wingShort)}</div>
+      <div class="tag-count${doneClass}">${tagged}/${total}</div>
+    </div>`;
+  };
+
+  const html = `
+    <div class="plan-title">TOP-FLOOR ROOFSPACE PLAN — click any roofspace to open its stack schematic</div>
+    <div class="plan-grid">
+      <div class="plan-north">${PLAN_LAYOUT.north.map(roofBoxHTML).join('')}</div>
+      <div class="plan-west">${PLAN_LAYOUT.west.map(roofBoxHTML).join('')}</div>
+      <div class="plan-courtyard">COURTYARD<small>click a roofspace around the edge</small></div>
+      <div class="plan-east">${PLAN_LAYOUT.east.map(roofBoxHTML).join('')}</div>
+      <div class="plan-south">${PLAN_LAYOUT.south.map(roofBoxHTML).join('')}</div>
+    </div>
+  `;
+
+  app.innerHTML = html;
+  updateGlobalProgress();
+}
+
+function selectRoofspace(idx) {
+  appState.view = 'stack';
+  appState.roof = idx;
+  renderStack();
+}
+
+function backToPlan() {
+  renderPlan();
+}
+
+/* =========================================================
+   STACK VIEW
+   ========================================================= */
+function renderStack() {
+  const idx = appState.roof;
+  const s = stackData[idx];
+  const st = state[idx];
+  const taggedCount = st.tagged.size;
+  const total = VALVE_LETTERS.length;
+
+  let badgeClass = 'badge-todo', badgeText = 'UNLABELLED — SURVEY & TAGS NEEDED';
+  if (s.mapped && taggedCount === total) { badgeClass = 'badge-ok'; badgeText = 'ALL 18 VALVES TAGGED — READY'; }
+  else if (taggedCount > 0) { badgeClass = 'badge-progress'; badgeText = 'IN PROGRESS — ' + taggedCount + '/' + total + ' TAGGED'; }
+  if (s.mapped && taggedCount < total) { badgeText = 'BLUEPRINT COMPLETE — ' + taggedCount + '/' + total + ' TAGGED'; badgeClass = 'badge-progress'; }
+
+  const html = `
+    <button class="btn-back" onclick="backToPlan()">← Back to plan</button>
+    <div class="stack-header" style="margin-top:12px;">
+      <div class="stack-header-top">
+        <div>
+          <div class="stack-title">${esc(s.roof)}</div>
+          <div class="stack-wing">${esc(s.wing)} · IV prefix: IV${s.flat}</div>
+        </div>
+        <span class="status-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="stack-notes"><strong>Airing cupboards:</strong> ${esc(s.cupboard)}</div>
+      <div class="stack-notes" style="border-left-color:#f59e0b;"><strong>Layout note:</strong> ${esc(s.note)}</div>
+      <div class="stack-actions">
+        <button class="btn-primary" onclick="markAllTagged(${idx})">✅ Mark all 18 tagged</button>
+        <button class="btn-warn" onclick="resetRoofspace(${idx})">⟲ Reset this roofspace</button>
+      </div>
+    </div>
+    <div class="stack-body">
+      <div class="stack-svg-wrap" id="stackSvgWrap">${buildStackSVG(idx)}</div>
+      <div class="props-panel" id="propsPanel">
+        <div class="props-default">
+          👆 Click a <strong style="color:#fde68a;">valve</strong> in the roofspace bank,<br>
+          the <strong style="color:#94a3b8;">main riser</strong>,<br>
+          or a <strong style="color:#f59e0b;">branch</strong> at any floor<br>
+          to view &amp; edit its properties.
+        </div>
+      </div>
+    </div>
+  `;
+
+  app.innerHTML = html;
+  updateGlobalProgress();
+  attachSvgClick();
+}
+
+function buildStackSVG(idx) {
+  const s = stackData[idx];
+  const st = state[idx];
+  const W = 1000, H = 700;
+  const laneY = [64, 104, 144, 184, 224];
+  const floorY = { 0: 620, 1: 540, 2: 460, 3: 380, 4: 300 };
+  const floorLbl = { 0: 'Ground', 1: '1st Floor', 2: '2nd Floor', 3: '3rd Floor', 4: '4th Floor' };
+  const xStart = 235, xEnd = 940;
+  const isMapped = s.mapped && s.flat === 72;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="stack-svg">`;
+  svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="transparent" class="svg-bg"/>`;
+  svg += `<rect x="18" y="30" width="${W-36}" height="222" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  svg += `<text x="34" y="48" fill="#7dd3fc" font-size="12" font-weight="700">ROOFSPACE — ${esc(s.roof)} — 5 SERVICE SPINES, 18 ISOLATORS</text>`;
+
+  [4,3,2,1,0].forEach(f => {
+    const y = floorY[f];
+    svg += `<line x1="60" y1="${y}" x2="980" y2="${y}" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 6"/>`;
+    svg += `<text x="30" y="${y+4}" fill="#7dd3fc" font-size="10.5" font-weight="600">${floorLbl[f]}</text>`;
+  });
+  svg += `<line x1="40" y1="650" x2="980" y2="650" stroke="#475569" stroke-width="3"/>`;
+
+  const byService = {};
+  SERVICE_ORDER.forEach(k => byService[k] = []);
+  VALVE_LETTERS.forEach(L => {
+    const svc = SERVICE_OF[L];
+    if (svc) byService[svc].push(L);
+  });
+
+  let dropLayer = '';
+  let crossLayer = '';
+
+  SERVICE_ORDER.forEach(svc => {
+    const conf = SERVICES[svc];
+    const y = laneY[conf.lane];
+    const letters = byService[svc];
+    const n = letters.length;
+
+    svg += `<line x1="120" y1="${y}" x2="965" y2="${y}" stroke="${conf.colour}" stroke-width="3" opacity="0.45" stroke-linecap="round"/>`;
+    svg += `<text x="30" y="${y+4}" fill="${conf.colour}" font-size="10" font-weight="700">${conf.label}</text>`;
+    svg += `<text x="122" y="${y-6}" fill="#475569" font-size="8">from plant</text>`;
+
+    letters.forEach((L, i) => {
+      const cx = n === 1 ? (xStart + xEnd) / 2 : xStart + (xEnd - xStart) * (i / (n - 1));
+      const tagged = st.tagged.has(L);
+      const fill = tagged ? '#065f46' : '#1e293b';
+      const stroke = tagged ? '#10b981' : conf.colour;
+      const code = 'IV' + s.flat + L;
+
+      svg += `<g class="clickable" data-type="valve" data-idx="${idx}" data-letter="${L}" style="cursor:pointer">
+        <circle cx="${cx}" cy="${y}" r="12" fill="${fill}" stroke="${stroke}" stroke-width="2.5" class="hit-glow" data-svc="${conf.colour}"/>
+        <text x="${cx}" y="${y+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" pointer-events="none">${L}</text>
+      </g>`;
+
+      const isXF = isMapped && FLAT72_CROSSFEED.includes(L);
+      if (isXF) {
+        crossLayer += `<g class="clickable" data-type="valve" data-idx="${idx}" data-letter="${L}" style="cursor:pointer">
+          <line x1="${cx}" y1="${y+12}" x2="${cx}" y2="${y+30}" stroke="${conf.colour}" stroke-width="2.5" opacity="0.9"/>
+          <line x1="${cx}" y1="${y+30}" x2="985" y2="${y+30}" stroke="${conf.colour}" stroke-width="2.5" opacity="0.9"/>
+          <polygon points="985,${y+30} 975,${y+25} 975,${y+35}" fill="${conf.colour}"/>
+          <text x="${cx+6}" y="${y+26}" fill="${conf.colour}" font-size="8.5" font-weight="700">${code} → FLAT 68 (CROSS-FEED)</text>
+        </g>`;
+      } else if (isMapped) {
+        const route = FLAT72_ROUTE[L] || [0, '?'];
+        const ty = floorY[route[0]];
+        dropLayer += `<g class="clickable" data-type="valve" data-idx="${idx}" data-letter="${L}" style="cursor:pointer">
+          <line x1="${cx}" y1="${y+12}" x2="${cx}" y2="${ty}" stroke="${conf.colour}" stroke-width="2.5" opacity="0.85" stroke-linecap="round"/>
+          <circle cx="${cx}" cy="${ty}" r="4.5" fill="${conf.colour}"/>
+          <text x="${cx+7}" y="${ty+3.5}" fill="#94a3b8" font-size="8.5">${code} · ${route[1]}</text>
+        </g>`;
+      } else {
+        dropLayer += `<g class="clickable" data-type="valve" data-idx="${idx}" data-letter="${L}" style="cursor:pointer">
+          <line x1="${cx}" y1="${y+12}" x2="${cx}" y2="620" stroke="${conf.colour}" stroke-width="1.6" opacity="0.35" stroke-dasharray="5 5"/>
+          <circle cx="${cx}" cy="620" r="3.5" fill="none" stroke="${conf.colour}" stroke-width="1.5" opacity="0.5"/>
+          <text x="${cx}" y="636" text-anchor="middle" fill="#475569" font-size="8">?</text>
+        </g>`;
+      }
+    });
+  });
+
+  svg += dropLayer;
+  svg += crossLayer;
+
+  if (isMapped) {
+    svg += `<text x="40" y="686" fill="#10b981" font-size="11" font-weight="600">SURVEYED TOPOLOGY — vertical drops shown to their serving floors; Q/R/S cross-feed to Flat 68 drawn off-stack.</text>`;
+  } else {
+    svg += `<text x="40" y="686" fill="#f59e0b" font-size="11" font-weight="600">PROVISIONAL — spines shown from plant to Ground only. Exact drop floors and flat assignments to be confirmed by site survey.</text>`;
+  }
+
+  svg += `</svg>`;
+
+  svg += `<div class="legend-row">
+    ${SERVICE_ORDER.map(k => `<span class="legend-item"><span class="legend-line" style="background:${SERVICES[k].colour};width:22px;height:4px;border-radius:2px;"></span> ${SERVICES[k].label}</span>`).join('')}
+    <span class="legend-item"><span class="legend-swatch" style="background:#065f46;border:2px solid #10b981;"></span> Tagged</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#1e293b;border:2px solid #94a3b8;"></span> Untagged</span>
+  </div>`;
+
+  return svg;
+}
+
+/* =========================================================
+   SVG CLICK HANDLING
+   ========================================================= */
+function attachSvgClick() {
+  const svg = document.querySelector('.stack-svg');
+  if (!svg) return;
+  svg.addEventListener('click', function(e) {
+    const el = e.target.closest('.clickable');
+    if (!el) {
+      const panel = document.getElementById('propsPanel');
+      if (panel) panel.innerHTML = `<div class="props-default">👆 Click a valve, the riser, or a branch to view &amp; edit its properties.</div>`;
+      return;
+    }
+    const type = el.dataset.type;
+    const idx = parseInt(el.dataset.idx, 10);
+    if (type === 'valve') showValveProps(idx, el.dataset.letter);
+    else if (type === 'riser') showRiserProps(idx);
+    else if (type === 'branch') showBranchProps(idx, parseInt(el.dataset.floor, 10));
+  });
+}
+
+/* =========================================================
+   PROPERTIES PANELS
+   ========================================================= */
+function showValveProps(idx, L) {
+  const s = stackData[idx];
+  const v = state[idx].valves[L];
+  const code = 'IV' + s.flat + L;
+  const tagged = state[idx].tagged.has(L);
+  const panel = document.getElementById('propsPanel');
+
+  let html = `
+    <div class="props-title">🔧 Valve ${esc(code)}</div>
+    <div class="prop-row">
+      <label>Tagged &amp; verified on site</label>
+      <input type="checkbox" ${tagged ? 'checked' : ''} onchange="setValveTagged(${idx}, '${L}', this.checked)">
+    </div>
+    <div class="prop-row">
+      <label>Serves what?</label>
+      <input type="text" value="${esc(v.function)}" oninput="setValveFunction(${idx}, '${L}', this.value)" placeholder="e.g. CH FLOW TO BATHROOMS">
+    </div>
+    <div class="prop-row">
+      <label>Brass tag label</label>
+      <input type="text" value="${esc(v.label)}" oninput="setValveLabel(${idx}, '${L}', this.value)" placeholder="${esc(code)} [BRASS]">
+    </div>
+    <div class="prop-row">
+      <label>Pipe diameter</label>
+      <input type="text" value="${esc(v.diameter)}" oninput="setValveField(${idx}, '${L}', 'diameter', this.value)" placeholder="e.g. 15mm">
+    </div>
+    <div class="prop-row">
+      <label>Condition</label>
+      <select onchange="setValveField(${idx}, '${L}', 'condition', this.value)">
+        <option value="">— select —</option>
+        <option value="good" ${v.condition==='good'?'selected':''}>Good — operates freely</option>
+        <option value="stiff" ${v.condition==='stiff'?'selected':''}>Stiff — operates with effort</option>
+        <option value="seized" ${v.condition==='seized'?'selected':''}>Seized — will not operate</option>
+        <option value="leaking" ${v.condition==='leaking'?'selected':''}>Leaking</option>
+        <option value="unknown" ${v.condition==='unknown'?'selected':''}>Unknown / not tested</option>
+      </select>
+    </div>
+  `;
+  if (v.warning) html += `<div class="prop-warning">⚠ ${esc(v.warning)}</div>`;
+  panel.innerHTML = html;
+}
+
+function showRiserProps(idx) {
+  const r = state[idx].riser;
+  const panel = document.getElementById('propsPanel');
+  const html = `
+    <div class="props-title">📏 Main Riser — ${esc(r.code)}</div>
+    <div class="prop-row">
+      <label>Riser code</label>
+      <input type="text" value="${esc(r.code)}" oninput="setRiserField(${idx}, 'code', this.value)">
+    </div>
+    <div class="prop-row">
+      <label>Pipe diameter</label>
+      <input type="text" value="${esc(r.diameter)}" oninput="setRiserField(${idx}, 'diameter', this.value)" placeholder="e.g. 22mm">
+    </div>
+    <div class="prop-row">
+      <label>Material</label>
+      <input type="text" value="${esc(r.material)}" oninput="setRiserField(${idx}, 'material', this.value)" placeholder="e.g. copper / steel / PEX">
+    </div>
+    <div class="prop-row">
+      <label>Insulation</label>
+      <input type="text" value="${esc(r.insulation)}" oninput="setRiserField(${idx}, 'insulation', this.value)" placeholder="e.g. lagged, unlagged, asbestos suspect">
+    </div>
+    <div class="prop-row">
+      <label>Notes</label>
+      <input type="text" value="${esc(r.notes)}" oninput="setRiserField(${idx}, 'notes', this.value)" placeholder="e.g. runs in NE corner duct">
+    </div>
+    <div class="prop-hint">Riser serves all floors in this stack. Branch properties are per-floor — click a branch line to edit.</div>
+  `;
+  panel.innerHTML = html;
+}
+
+function showBranchProps(idx, fi) {
+  const b = state[idx].branches[fi];
+  const floorNames = ['4th Floor','3rd Floor','2nd Floor','1st Floor','Ground'];
+  const panel = document.getElementById('propsPanel');
+  const html = `
+    <div class="props-title">🔀 Branch — ${floorNames[fi]}</div>
+    <div class="prop-row">
+      <label>Serves (flats / rooms)</label>
+      <input type="text" value="${esc(b.serves)}" oninput="setBranchField(${idx}, ${fi}, 'serves', this.value)">
+    </div>
+    <div class="prop-row">
+      <label>System type</label>
+      <select onchange="setBranchField(${idx}, ${fi}, 'system', this.value)">
+        <option value="">— select —</option>
+        <option value="CH flow" ${b.system==='CH flow'?'selected':''}>CH flow</option>
+        <option value="CH return" ${b.system==='CH return'?'selected':''}>CH return</option>
+        <option value="CW" ${b.system==='CW'?'selected':''}>CW (cold mains)</option>
+        <option value="DHW flow" ${b.system==='DHW flow'?'selected':''}>DHW flow</option>
+        <option value="DHW return" ${b.system==='DHW return'?'selected':''}>DHW return</option>
+        <option value="combined" ${b.system==='combined'?'selected':''}>Combined (CH+CW+DHW)</option>
+        <option value="other" ${b.system==='other'?'selected':''}>Other</option>
+      </select>
+    </div>
+    <div class="prop-row">
+      <label>Pipe diameter</label>
+      <input type="text" value="${esc(b.diameter)}" oninput="setBranchField(${idx}, ${fi}, 'diameter', this.value)" placeholder="e.g. 15mm">
+    </div>
+    <div class="prop-row">
+      <label>Notes</label>
+      <input type="text" value="${esc(b.notes)}" oninput="setBranchField(${idx}, ${fi}, 'notes', this.value)" placeholder="e.g. feeds bathroom + kitchen drops">
+    </div>
+    <div class="prop-hint">Valves on this branch: check the roofspace valve bank above (A–S). Use the valve properties to record which valve isolates this branch.</div>
+  `;
+  panel.innerHTML = html;
+}
+
+/* =========================================================
+   SETTERS (no re-render, preserves focus; auto-saves)
+   ========================================================= */
+function setValveTagged(idx, L, checked) {
+  if (checked) state[idx].tagged.add(L);
+  else state[idx].tagged.delete(L);
+  const g = document.querySelector(`[data-type="valve"][data-idx="${idx}"][data-letter="${L}"]`);
+  if (g) {
+    const circle = g.querySelector('circle');
+    if (circle) {
+      const svcCol = circle.getAttribute('data-svc') || '#94a3b8';
+      circle.setAttribute('fill', checked ? '#065f46' : '#1e293b');
+      circle.setAttribute('stroke', checked ? '#10b981' : svcCol);
+    }
+  }
+  updateGlobalProgress();
+  saveState();
+  showToast(checked ? `✅ IV${stackData[idx].flat}${L} tagged` : `Untagged IV${stackData[idx].flat}${L}`);
+}
+
+function setValveFunction(idx, L, val) { state[idx].valves[L].function = val; saveState(); }
+function setValveLabel(idx, L, val) { state[idx].valves[L].label = val; saveState(); }
+function setValveField(idx, L, field, val) { state[idx].valves[L][field] = val; saveState(); }
+function setRiserField(idx, field, val) { state[idx].riser[field] = val; saveState(); }
+function setBranchField(idx, fi, field, val) { state[idx].branches[fi][field] = val; saveState(); }
+
+/* =========================================================
+   BULK ACTIONS
+   ========================================================= */
+function markAllTagged(idx) {
+  const s = stackData[idx];
+  const st = state[idx];
+  VALVE_LETTERS.forEach(L => {
+    st.tagged.add(L);
+    if (!st.valves[L].label) st.valves[L].label = 'IV' + s.flat + L + ' [BRASS]';
+  });
+  saveState();
+  renderStack();
+  showToast('✅ All 18 valves marked as tagged');
+}
+
+function resetRoofspace(idx) {
+  state[idx].tagged.clear();
+  VALVE_LETTERS.forEach(L => {
+    state[idx].valves[L].label = '';
+    state[idx].valves[L].condition = '';
+    state[idx].valves[L].diameter = '';
+  });
+  saveState();
+  renderStack();
+  showToast('⟲ Roofspace reset');
+}
+
+/* =========================================================
+   CSV EXPORT
+   ========================================================= */
+function exportCSV() {
+  const rows = [['Roofspace #','Roofspace','Wing','Element Type','Element ID','Serves / Function','System','Diameter','Tagged','Condition','Brass Tag / Notes']];
+  stackData.forEach((s, i) => {
+    const st = state[i];
+    VALVE_LETTERS.forEach(L => {
+      const v = st.valves[L];
+      rows.push([
+        i + 1, s.roof, s.wing, 'Valve', 'IV' + s.flat + L,
+        v.function || '', '', v.diameter || '',
+        st.tagged.has(L) ? 'YES' : 'NO',
+        v.condition || '', v.label || ''
+      ]);
+    });
+    const r = st.riser;
+    rows.push([
+      i + 1, s.roof, s.wing, 'Riser', r.code,
+      'Main riser — all floors', '', r.diameter || '', 'N/A', '',
+      [r.material, r.insulation, r.notes].filter(Boolean).join('; ')
+    ]);
+    ['4th Floor','3rd Floor','2nd Floor','1st Floor','Ground'].forEach((floorName, fi) => {
+      const b = st.branches[fi];
+      rows.push([
+        i + 1, s.roof, s.wing, 'Branch', 'B' + s.flat + '-F' + (4 - fi),
+        b.serves, b.system, b.diameter, 'N/A', '', b.notes
+      ]);
+    });
+  });
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'archer_house_valve_riser_map.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 CSV exported (' + (rows.length - 1) + ' rows)');
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+renderPlan();
+</script>
+</body>
+</html>
