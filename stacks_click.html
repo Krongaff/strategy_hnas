@@ -714,49 +714,46 @@ function resetRoofspace(idx) {
 }
 
 /* =========================================================
-   CSV EXPORT
+   CSV EXPORT & INIT
    ========================================================= */
 function exportCSV() {
-  const rows = [['Roofspace #','Roofspace','Wing','Element Type','Element ID','Serves / Function','System','Diameter','Tagged','Condition','Brass Tag / Notes']];
+  const rows = [
+    ['Roofspace Flat', 'Wing', 'Valve Code', 'Letter', 'Service', 'Tagged', 'Function / Serves', 'Brass Tag Label', 'Diameter', 'Condition', 'Warning']
+  ];
   stackData.forEach((s, i) => {
     const st = state[i];
     VALVE_LETTERS.forEach(L => {
       const v = st.valves[L];
+      const svc = SERVICES[SERVICE_OF[L]] ? SERVICES[SERVICE_OF[L]].label : '';
       rows.push([
-        i + 1, s.roof, s.wing, 'Valve', 'IV' + s.flat + L,
-        v.function || '', '', v.diameter || '',
-        st.tagged.has(L) ? 'YES' : 'NO',
-        v.condition || '', v.label || ''
-      ]);
-    });
-    const r = st.riser;
-    rows.push([
-      i + 1, s.roof, s.wing, 'Riser', r.code,
-      'Main riser — all floors', '', r.diameter || '', 'N/A', '',
-      [r.material, r.insulation, r.notes].filter(Boolean).join('; ')
-    ]);
-    ['4th Floor','3rd Floor','2nd Floor','1st Floor','Ground'].forEach((floorName, fi) => {
-      const b = st.branches[fi];
-      rows.push([
-        i + 1, s.roof, s.wing, 'Branch', 'B' + s.flat + '-F' + (4 - fi),
-        b.serves, b.system, b.diameter, 'N/A', '', b.notes
+        s.flat,
+        s.wing,
+        'IV' + s.flat + L,
+        L,
+        svc,
+        st.tagged.has(L) ? 'Yes' : 'No',
+        v.function || '',
+        v.label || '',
+        v.diameter || '',
+        v.condition || '',
+        v.warning || ''
       ]);
     });
   });
-  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+
+  const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'archer_house_valve_riser_map.csv';
+  a.download = 'archer_house_valves_export.csv';
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('📥 CSV exported (' + (rows.length - 1) + ' rows)');
+  showToast('📥 Exported CSV (' + (rows.length - 1) + ' valves)');
 }
 
-/* =========================================================
-   BOOT
-   ========================================================= */
 renderPlan();
 </script>
 </body>
